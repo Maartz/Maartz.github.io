@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block lang %}{{ page.extra.lang | default(value="en") }}{% endblock %}
+{% block title %}{{ page.title }} · {{ config.title }}{% endblock %}
+{% block description %}{{ page.description | default(value=config.description) }}{% endblock %}
+{% block social %}<link rel="canonical" href="{{ page.permalink }}">
+<meta property="og:title" content="{{ page.title }}">
+<meta property="og:type" content="article">
+<meta property="og:url" content="{{ page.permalink }}">
+{% if page.description %}<meta property="og:description" content="{{ page.description }}">{% endif %}{% endblock %}
+{% block content %}
+<main class="article">
+<h1>{{ page.title }}</h1>
+{% if page.description and page.date %}<p class="lede">{{ page.description }}</p>{% endif %}
+<aside>
+{% if page.date %}<p><time datetime="{{ page.date }}">{% if page.extra.lang == "fr" %}{{ page.date | date(format="d MMMM y", locale="fr_FR") }}{% else %}{{ page.date | date(format="%-d %B %Y") }}{% endif %}</time></p>{% endif %}
+{% if page.toc | length > 2 %}
+<nav aria-label="{% if page.extra.lang == 'fr' %}Sommaire{% else %}Contents{% endif %}"><ol>
+{% for h in page.toc %}<li><a href="#{{ h.id }}">{{ h.title }}</a></li>
+{% endfor %}</ol></nav>
+{% endif %}
+</aside>
+<article>
+{{ page.content | safe }}
+</article>
+</main>
+{% endblock %}

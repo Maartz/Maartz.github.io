@@ -1,0 +1,17 @@
+base_url = "https://maartz.github.io"
+title = "William Martin"
+description = "William Martin writes about software."
+default_language = "en"
+generate_feeds = true
+feed_filenames = ["atom.xml"]
+# Elixir code is full of {{ and {%, so articles are plain Markdown, not templates.
+skip_content_templating = ["**/*.md"]
+
+[markdown]
+smart_punctuation = true
+
+[markdown.highlighting]
+style = "class"
+light_theme = "seen-light"
+dark_theme = "seen-dark"
+extra_themes = ["themes-code/light.json", "themes-code/dark.json"]

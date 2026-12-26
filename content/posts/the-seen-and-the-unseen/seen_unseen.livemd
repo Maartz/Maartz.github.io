@@ -1,0 +1,121 @@
+# The seen and the unseen
+
+```elixir
+Mix.install([{:kino, "~> 0.19"}])
+```
+
+## A small shop
+
+`Shop.Button.classes/1` is private and has one caller. Who depends on it?
+
+```elixir
+source = """
+defmodule Shop.Button do
+  def button(label), do: classes(false) <> label
+  defp classes(small), do: if(small, do: "text-xs ", else: "text-sm ")
+end
+
+defmodule Shop.Cart do
+  def render, do: Shop.Button.button("Pay")
+end
+
+defmodule Shop.Profile do
+  def render, do: Shop.Button.button("Save")
+end
+
+defmodule Shop.Page do
+  def show(:cart), do: Shop.Cart.render()
+  def show(:profile), do: Shop.Profile.render()
+end
+"""
+```
+
+## Ask the compiler
+
+The compiler resolves every static call. A tracer writes each one down as `{callee, caller}`.
+
+```elixir
+defmodule Calls do
+  def trace({kind, _meta, module, name, arity}, env)
+      when kind in [:remote_function, :imported_function],
+      do: add(env, {module, name, arity})
+
+  def trace({:local_function, _meta, name, arity}, env),
+    do: add(env, {env.module, name, arity})
+
+  def trace(_event, _env), do: :ok
+
+  defp add(%{function: nil}, _callee), do: :ok
+
+  defp add(env, callee) do
+    {name, arity} = env.function
+    :ets.insert(:calls, {callee, {env.module, name, arity}})
+    :ok
+  end
+
+  def of(source) do
+    if :ets.whereis(:calls) != :undefined, do: :ets.delete(:calls)
+    :ets.new(:calls, [:named_table, :public, :bag])
+    before = Code.get_compiler_option(:tracers)
+    Code.put_compiler_option(:tracers, [Calls])
+
+    try do
+      Code.compile_string(source)
+    after
+      Code.put_compiler_option(:tracers, before)
+    end
+
+    :ets.tab2list(:calls)
+  end
+end
+
+calls = Calls.of(source)
+```
+
+## Direct callers
+
+```elixir
+target = {Shop.Button, :classes, 1}
+
+for {^target, caller} <- calls, do: caller
+```
+
+## Every caller
+
+```elixir
+defmodule Callers do
+  def all(calls, function), do: up(calls, [function], [])
+
+  # Nothing left to explore.
+  defp up(_calls, [], seen), do: seen
+
+  # Take one function, find its callers, and explore those next.
+  defp up(calls, [function | rest], seen) do
+    new = for {^function, caller} <- calls, caller not in seen, do: caller
+    up(calls, rest ++ new, seen ++ new)
+  end
+end
+
+Callers.all(calls, target)
+```
+
+## The graph
+
+```elixir
+affected = [target | Callers.all(calls, target)]
+
+edges = for {callee, caller} <- calls, callee in affected, do: {callee, caller}
+```
+
+```elixir
+name = fn {module, function, arity} -> Exception.format_mfa(module, function, arity) end
+lines = for {callee, caller} <- edges, do: "#{name.(callee)} --> #{name.(caller)}"
+```
+
+```elixir
+seen = "style #{name.(target)} fill:#fde68a,stroke:#d97706"
+
+diagram = Enum.join(["graph LR", seen | lines], "\n")
+
+Kino.Mermaid.new(diagram)
+```

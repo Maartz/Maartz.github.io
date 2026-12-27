@@ -4,13 +4,19 @@ date = 2026-12-26
 description = "A square that walks, a compiler made of macros, and a game that never stops"
 +++
 
-In [the article about Crash Bandicoot](@/posts/lisp-crash-bandicoot-1.md), I told you about GOOL, the Lisp that Andy Gavin wrote for his game. And I told you that I've made my own, for the Game Boy.
+In [the article about Crash Bandicoot](@/posts/lisp-crash-bandicoot-1.md), I told you about Andy Gavin and the Lisp he wrote at Naughty Dog.
 
-It's called Potion, and today we'll have a look inside.
+I wanted to try something he could do. Change the code of a game while I was playing it, and carry on from where I was.
+
+So I wrote a bit of Elixir for the Game Boy.
 
 *Just a minute... Elixir, on a Game Boy?*
 
-Well, no. A Game Boy has a processor at 4 MHz and 8 KB of memory. The BEAM would laugh at us. So we only keep the syntax: you write your game in Elixir, and what comes out is a cartridge, a real one, 32 KB. There's no Elixir left inside.
+Well, here's how much Elixir you'll find on my 32 KB cartridge.
+
+None.
+
+The little language I made is called Potion. You write the game in Elixir, and by the time the Game Boy gets it, it's all Game Boy instructions.
 
 ## It started with a chip
 
@@ -150,21 +156,37 @@ Now, the best part.
 ELIXIR_ERL_OPTIONS="-noinput" mix atomboy.live games/hero.exs
 ```
 
-It starts the game in your terminal, and it watches the file. Move the square to the right. Now open the file, replace `x + 1` with `x + 3`, and save. The square doesn't go back to the middle of the screen. It stays where it is, and it's three times faster.
+It starts the game in your terminal and watches the file. Hold right for a bit, let go, then replace `x + 1` with `x + 3` and save.
 
-Let's check with some numbers. `x` starts at 80. I hold "right" for 10 frames, and it's at 90. I change the code, I hold for 10 more frames, and it's at 120.
+Did it work?
 
-There's a listener too, like the one at Naughty Dog. While the game is running, press `:`, type `x = 20`, and the square jumps to the left. You didn't touch any file.
+Hard to tell. The square hasn't moved.
 
-*Is it complicated to do?*
+Well, that's the part I was interested in.
 
-Not at all, and that's thanks to functional programming. Potion runs on an emulator that I've written in Elixir too, called [atomboy](https://github.com/Maartz/atomboy). Here's how it computes a frame:
+Let's do it again with some numbers. We start at 80. Ten frames to the right and we're at 90. Now I save the file and hold right for another ten frames.
+
+*80 + 10 × 3, so 110?*
+
+120.
+
+If I'd started the game again, you'd be right. But when I saved the file, the square was at 90. It got to keep the first ten pixels.
+
+So where did I put them?
+
+Let's have a look at the emulator. I wrote that in Elixir too, it's called [atomboy](https://github.com/Maartz/atomboy). Here's how it computes a frame:
 
 ```elixir
 {pixels, state, ram} = Screen.frame(state, rom, ram, true)
 ```
 
-The cartridge is an argument, and the memory is another one. To change the code of the game, we give another `rom` and we keep the same `ram`. That's it.
+Remember `0xC100`? That's where our 90 is, in `ram`.
+
+And the 3 I just wrote? That's in `rom`.
+
+So I give `Screen.frame` the new `rom` and the old `ram`. I don't even have to tell the emulator I've changed the game.
+
+There's a listener too, like the one at Naughty Dog. While the game is running, press `:`, type `x = 20`, and the square jumps to the left. You didn't touch any file.
 
 There's a limit though. If you add a variable, the others may move in memory, and the old values don't make sense anymore. In this case Potion keeps the old version running, and tells you:
 

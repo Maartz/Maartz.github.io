@@ -449,6 +449,63 @@ There's the register allocator again.
 
 These are commands from the modern OpenGOAL project. I wouldn't go looking for that exact prompt on a development kit from 2001.
 
+## And for a new game?
+
+OpenGOAL is for games that are more than twenty years old.
+
+What if I want to start one today, in Lisp?
+
+Well, there's [Trial](https://codeberg.org/shirakumo/trial), a game engine written in Common Lisp. And it blows my mind.
+
+*Ok, but has anyone finished a game with it?*
+
+Yes. [Kandria](https://store.steampowered.com/app/1261430/Kandria/) is an action RPG, it's been on Steam since January 2023, and [its code is open](https://codeberg.org/shirakumo/kandria).
+
+[The guide](https://codeberg.org/shirakumo/trial/src/branch/master/docs/start.mess) is less ambitious. It starts with a cube, and you move it around.
+
+```lisp
+(define-handler (my-cube tick) (tt dt)
+  (setf (orientation my-cube) (qfrom-angle +vy+ tt))
+  (let ((movement (directional 'move))
+        (speed 10.0))
+    (incf (vx (location my-cube)) (* dt speed (- (vx movement))))
+    (incf (vz (location my-cube)) (* dt speed (vy movement)))))
+```
+
+There's a lot going on in there, but look at the `10.0`. That's the speed.
+
+Too slow? Put 20 instead, evaluate it from your editor while the game is running, and the cube goes faster.
+
+*And where is it?*
+
+Right where it was.
+
+`define-handler` is a macro, and it writes a normal Common Lisp method. You've replaced the method, so at the next tick, the game calls the new one. And nobody touched the cube.
+
+If you change what's in the scene though, you have to call `(maybe-reload-scene)`. It builds a new scene, and your cube goes back to the start.
+
+You can't have everything.
+
+The guide also puts a picture of a cat on the cube. If you do it while the game is running, you get an error, because the picture isn't loaded yet.
+
+*So I restart the game?*
+
+Here's what the guide says:
+
+> No worries, though, just evaluate `(maybe-reload-scene)` while the debugger is up, and then continue the debugger.
+
+Continue.
+
+The game is stuck on an error, you fix it, and you tell it to go on.
+
+And that's in the tutorial.
+
+They also say that it's not the right place to learn Lisp. And for now, only Windows and Linux are directly supported.
+
+I'm on a Mac.
+
+Huho.
+
 ## One last thing
 
 I went back to [the Saturday with the crates](https://all-things-andy-gavin.com/2011/02/06/making-crash-bandicoot-part-5/).

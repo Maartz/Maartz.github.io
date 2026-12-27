@@ -302,6 +302,10 @@ This is where I'd normally tell you how Andy Gavin fixed a running game in the d
 
 I have no idea if he did anything like this. We've been running Common Lisp on my Mac. The fact that the compiler for a game is written in Lisp doesn't give the game a Common Lisp debugger.
 
+Remember the cat on the cube, though? With Trial, the game itself is written in Common Lisp.
+
+So it gets the menu.
+
 I still want that menu in a few CSV importers I've written.
 
 ## I've got one more bug

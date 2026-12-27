@@ -58,7 +58,7 @@ If you give me 64 bits, I can put a number in there. I can put an address too. A
 
 So when I read these 64 bits, how do I know what I've got?
 
-*Well, put the type somewhere next to it.*
+<p class="interjection"><em>Well, put the type somewhere next to it.</em></p>
 
 Fair enough.
 
@@ -134,7 +134,7 @@ Nothing.
 
 Well, padding. On my machine, the compiler wants our `uint64_t` to start at an address that's a multiple of 8. So it leaves 4 bytes between the two fields.
 
-*What if we put the big one first?*
+<p class="interjection"><em>What if we put the big one first?</em></p>
 
 Good idea.
 
@@ -189,7 +189,7 @@ I've decided to write a small virtual machine in C, and I've called it Photon.
 
 Because what's in a beam of light? Photons!
 
-*Another Erlang VM?*
+<p class="interjection"><em>Another Erlang VM?</em></p>
 
 Well, we've already got a very good one, and there's [AtomVM](https://www.atomvm.net/) too if you want a smaller one.
 

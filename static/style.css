@@ -29,9 +29,20 @@ a:hover { background: color-mix(in srgb, var(--seen) 28%, transparent); }
 
 h1, h2, h3, h4 { font-family: var(--sans); font-weight: 600; line-height: 1.2; text-wrap: balance; }
 
-.site { display: flex; justify-content: space-between; padding: 1.75rem 0 0; font-family: var(--sans); }
+.site { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; padding: 1.75rem 0 0; font-family: var(--sans); }
 .site a { text-decoration-color: transparent; }
-.site > a { font-weight: 600; }
+.site > a { display: inline-flex; align-items: center; gap: 0.45rem; font-weight: 600; }
+.site > a::before, article .interjection::before {
+  content: "";
+  flex: none;
+  width: 2rem;
+  aspect-ratio: 100 / 84;
+  background: var(--ink);
+  mask: url("garfield.svg") center / contain no-repeat;
+}
+@media (max-width: 22rem) {
+  header.site nav a { margin-left: 0.55rem; }
+}
 .site nav a { margin-left: 1.25rem; }
 
 /* Home */
@@ -58,6 +69,46 @@ article h2 { margin: 3rem 0 0.9rem; font-size: 1.5rem; }
 article h3 { margin: 2.2rem 0 0.6rem; font-size: 1.17rem; }
 article h4 { margin: 1.8rem 0 0.5rem; font-size: 1rem; }
 article p, article ul, article ol { margin: 0 0 1.15rem; }
+
+/* The reader cuts in. */
+article .interjection {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.65rem, 2vw, 1rem);
+  margin: 1.75rem 0 1.4rem;
+  padding: 0.85rem clamp(0.75rem, 3vw, 1.15rem);
+  border: 1px solid color-mix(in srgb, var(--unseen) 36%, transparent);
+  border-left: 3px solid var(--unseen);
+  border-radius: 0.5rem;
+  background: color-mix(in srgb, var(--unseen) 8%, var(--paper));
+  font: 600 1.1rem/1.45 var(--serif);
+}
+article .interjection::before {
+  width: clamp(2.35rem, 7vw, 3rem);
+  aspect-ratio: 100 / 108;
+  mask-image: url("odie.svg");
+}
+.interjection em { min-width: 0; position: relative; padding-left: 0.95em; }
+.interjection em::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.47em;
+  width: 0.4em;
+  height: 0.4em;
+  border: solid var(--unseen);
+  border-width: 0.13em 0.13em 0 0;
+  transform: rotate(45deg);
+}
+.interjection em::after {
+  content: "";
+  display: inline-block;
+  width: 0.54em;
+  height: 0.13em;
+  margin-left: 0.24em;
+  background: var(--seen);
+}
+
 article li { margin-bottom: 0.35rem; }
 article hr { width: 3rem; margin: 2.5rem 0; border: 0; border-top: 2px solid var(--unseen); }
 article img { display: block; max-width: 100%; height: auto; border-radius: 4px; }

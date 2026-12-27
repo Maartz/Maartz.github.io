@@ -10,7 +10,7 @@ I wanted to try something he could do. Change the code of a game while I was pla
 
 So I wrote a bit of Elixir for the Game Boy.
 
-*Just a minute... Elixir, on a Game Boy?*
+<p class="interjection"><em>Just a minute... Elixir, on a Game Boy?</em></p>
 
 Well, here's how much Elixir you'll find on my 32 KB cartridge.
 
@@ -26,7 +26,7 @@ So I wrote the emulator in Elixir. The processor of the Game Boy has 501 instruc
 
 It worked. On an ESP32-C6, it was running at 12% of the speed of a real Game Boy. Huho.
 
-*So what do we do now?*
+<p class="interjection"><em>So what do we do now?</em></p>
 
 Well, if a table can give me Elixir code, it can give me something else. So I kept the table, and I made it write assembly for the chip. No more BEAM on it, and this time it's fast enough to play.
 
@@ -166,7 +166,7 @@ Well, that's the part I was interested in.
 
 Let's do it again with some numbers. We start at 80. Ten frames to the right and we're at 90. Now I save the file and hold right for another ten frames.
 
-*80 + 10 × 3, so 110?*
+<p class="interjection"><em>80 + 10 × 3, so 110?</em></p>
 
 120.
 

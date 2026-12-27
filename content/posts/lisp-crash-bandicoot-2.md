@@ -122,7 +122,7 @@ Remember our two jumps?
 (funcall 'bounce t) ; 12
 ```
 
-*Why did you put a `#` in front of one and not the other?*
+<p class="interjection"><em>Why did you put a <code>#</code> in front of one and not the other?</em></p>
 
 Let's change the jump first.
 
@@ -149,7 +149,7 @@ If you want to have a look at the function attached to the symbol, try `(symbol-
 
 The first 15 is the interesting one. We compiled `land` when the answer was always 12. It still picked up the new definition on the next call. That's the bit of late binding we used in the loop.
 
-*So there's a search through all the function names every time I jump?*
+<p class="interjection"><em>So there’s a search through all the function names every time I jump?</em></p>
 
 That would be a rather expensive jump. All I need is a way for a call to get to the current definition. Imagine giving each name a little slot and letting the caller remember where the slot is. Change what's in the slot and the caller can stay exactly where it is.
 
@@ -182,7 +182,7 @@ When we get to `"ten"`, we've already counted 30 points. Let's pretend we've als
 
 I'd like to tell the program that `"ten"` means 10 and let it get on with it.
 
-*Well, write an `if`.*
+<p class="interjection"><em>Well, write an <code>if</code>.</em></p>
 
 I will. But first I'd like to decide who gets to write it. The little function that checks a number? The person who wrote the level loader? Me, sitting in front of Emacs with the file open?
 
@@ -366,7 +366,7 @@ Let's give the result a name.
 
 There are two `let`s in there. The first runs when we expand the macro. `gensym` makes a fresh symbol for our variable. The second `let` is part of the program we give back. It runs when I hit the crate.
 
-*Would you really write a macro for this?*
+<p class="interjection"><em>Would you really write a macro for this?</em></p>
 
 No.
 
@@ -442,7 +442,7 @@ That's about 15 times faster on that run. I wouldn't read too much into the exac
 
 But I'd really like to know where I spent 3.2 GB.
 
-*Well, you've got two big arrays.*
+<p class="interjection"><em>Well, you’ve got two big arrays.</em></p>
 
 Yes. I've still got both of them in the second version.
 
@@ -505,7 +505,7 @@ Nobody.
 
 Follow `BLS L4` in the full listing and you end up at `INVALID-VECTOR-INDEX-ERROR`.
 
-*Just a minute. Why does it add 2 to the index?*
+<p class="interjection"><em>Just a minute. Why does it add 2 to the index?</em></p>
 
 I thought I'd skipped half the array.
 
@@ -543,7 +543,7 @@ The loop has finished. The caller would like a Lisp value back. I can keep a dou
 
 The code above looks at the free space in a little allocation area for the thread and tries to take 16 bytes.
 
-*Didn't `time` say 0?*
+<p class="interjection"><em>Didn’t <code>time</code> say 0?</em></p>
 
 It did. Let's make it a bit harder to miss.
 

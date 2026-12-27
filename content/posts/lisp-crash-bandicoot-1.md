@@ -10,7 +10,7 @@ I have absolutely no idea.
 
 Give me a controller though, and I can tell you if it feels right.
 
-*Well, change the number and try again.*
+<p class="interjection"><em>Well, change the number and try again.</em></p>
 
 Fair enough. Where's the crate?
 
@@ -54,7 +54,7 @@ I had to do the division.
 
 If I'd like to draw 30 frames a second, I've got a bit over a million CPU cycles between two frames. Try 60 and I've got 564,480.
 
-*How many enemies is that?*
+<p class="interjection"><em>How many enemies is that?</em></p>
 
 Well, I can't tell you. I haven't told you how much work it takes to draw an enemy. Or how much of the frame I've already spent on the scenery. And the CPU has a bit of help with the graphics, so counting its cycles won't tell me how many polygons I can put on screen either.
 
@@ -78,7 +78,7 @@ Let's put a perfectly ordinary crate on top of another one.
 
 I break the bottom one.
 
-*Well, the other one falls.*
+<p class="interjection"><em>Well, the other one falls.</em></p>
 
 Yes. Who told it?
 
@@ -162,7 +162,7 @@ void animate(void) {
 }
 ```
 
-*What's in `wait_frames`?*
+<p class="interjection"><em>What’s in <code>wait_frames</code>?</em></p>
 
 Ah.
 
@@ -211,7 +211,7 @@ And you can have several blocks in a state. In his example there are three `:tra
 
 Go back to frame 5 in our table. The object has finished growing. It's still turning, still moving and the animation is doing whatever it was doing.
 
-*So there's a thread for each of these things? On a PlayStation?*
+<p class="interjection"><em>So there’s a thread for each of these things? On a PlayStation?</em></p>
 
 Gavin does call them threads. Try to forget about `pthread_create` for a minute. Look at how little I needed to remember to let my animation have a turn on each frame.
 
@@ -251,7 +251,7 @@ And by Crash 2, some of the work, basic expressions for instance, went straight 
 
 There was another bit I nearly skipped. GOOL code could be relocated and linked as the game ran.
 
-*Why bother?*
+<p class="interjection"><em>Why bother?</em></p>
 
 Because I've got 2 MB and the chap who lives at the other end of the island is going to have to wait his turn.
 
@@ -318,7 +318,7 @@ On the BEAM I'm quite happy to write a recursive function without deciding when 
 
 There's another thing I like in White's article. They could drop down to assembly in the middle of a function and still have the compiler help with the registers.
 
-*Help with what?*
+<p class="interjection"><em>Help with what?</em></p>
 
 Let's say I've got two registers left and I'd like to do this:
 
@@ -385,7 +385,7 @@ There's a name for the way I work in Emacs when I do that with Lisp. REPL-driven
 
 Here the thing on the other end of the prompt is the game I've spent the last two years writing.
 
-*What if I'm already in the air?*
+<p class="interjection"><em>What if I’m already in the air?</em></p>
 
 That's a very good question.
 
@@ -413,7 +413,7 @@ Then there was the memory.
 
 As they compiled and replaced code, old code and other bits of the compiler became garbage. Eventually a collection would kick in and sometimes the compiler would stop responding for as long as 15 minutes.
 
-*The PlayStation would freeze for 15 minutes?*
+<p class="interjection"><em>The PlayStation would freeze for 15 minutes?</em></p>
 
 The PC.
 
@@ -457,7 +457,7 @@ What if I want to start one today, in Lisp?
 
 Well, there's [Trial](https://codeberg.org/shirakumo/trial), a game engine written in Common Lisp. And it blows my mind.
 
-*Ok, but has anyone finished a game with it?*
+<p class="interjection"><em>Ok, but has anyone finished a game with it?</em></p>
 
 Yes. [Kandria](https://store.steampowered.com/app/1261430/Kandria/) is an action RPG, it's been on Steam since January 2023, and [its code is open](https://codeberg.org/shirakumo/kandria).
 
@@ -476,7 +476,7 @@ There's a lot going on in there, but look at the `10.0`. That's the speed.
 
 Too slow? Put 20 instead, evaluate it from your editor while the game is running, and the cube goes faster.
 
-*And where is it?*
+<p class="interjection"><em>And where is it?</em></p>
 
 Right where it was.
 
@@ -488,7 +488,7 @@ You can't have everything.
 
 The guide also puts a picture of a cat on the cube. If you do it while the game is running, you get an error, because the picture isn't loaded yet.
 
-*So I restart the game?*
+<p class="interjection"><em>So I restart the game?</em></p>
 
 Here's what the guide says:
 

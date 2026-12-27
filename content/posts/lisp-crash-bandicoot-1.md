@@ -1,7 +1,7 @@
 +++
 title = "The Lisp that ran Crash Bandicoot, part 1"
 date = 2026-06-08
-description = "How a game studio wrote its own Lisp, twice"
+description = "A crate, two Lisps, and a rather expensive way to change a number"
 +++
 
 How high should Crash bounce when he jumps on a crate?
@@ -26,157 +26,445 @@ So I play the level again, get to the crate, jump on it and... a bit too high.
 
 I'd quite like to stay next to my crate.
 
-That's how I ended up reading about a Lisp that Naughty Dog wrote for Crash Bandicoot. And then another one they wrote for Jak and Daxter.
+I made up this little story to explain why I like the way Naughty Dog worked. Then I went back to Andy Gavin's blog to see what he had to say about the crates.
+
+Turns out I was a bit early.
+
+For a good part of the development of Crash Bandicoot, there wasn't a single one.
+
+## What do you put in an empty level?
+
+In 1994, Andy Gavin and Jason Rubin were driving from Boston to Los Angeles. They'd been making games together for years and they had [three days to discuss the next one](https://all-things-andy-gavin.com/2011/02/02/making-crash-bandicoot-part-1/).
+
+Take a platform game. Put the camera behind the character. Now you can run into the screen.
+
+I quite like the idea until I have to land on something.
+
+In a side scroller I can see the gap between my feet and the platform, and how far I have to go to reach it. Put the platform behind my character and all of a sudden the little guy I'm supposed to help is in the way.
+
+And once you've sorted that out, you've got to draw the whole thing.
+
+Here's [Sony's spec sheet for the PlayStation](https://www.appelsiini.net/keitai-l/ps/PS1_press_release.pdf#page=2). The processor runs at 33.8688 MHz and you've got 2 MB of main memory.
+
+I had to do the division.
+
+```text
+33,868,800 / 30 = 1,128,960
+```
+
+If I'd like to draw 30 frames a second, I've got a bit over a million CPU cycles between two frames. Try 60 and I've got 564,480.
+
+*How many enemies is that?*
+
+Well, I can't tell you. I haven't told you how much work it takes to draw an enemy. Or how much of the frame I've already spent on the scenery. And the CPU has a bit of help with the graphics, so counting its cycles won't tell me how many polygons I can put on screen either.
+
+What I can tell you is what happened to the people who actually made the game.
+
+By January 1996 they had some very nice scenery, a very nice looking bandicoot and, in places, very little for him to do. They'd already spent a good deal of their polygon budget. Adding a lot more creatures was going to be a bit difficult.
+
+So one Saturday, on the way to work, they came up with the crate.
+
+A box. Six faces. You can draw quite a few of those.
+
+Rubin made the models, the textures and an explosion. Gavin wrote the code. [About six hours later](https://all-things-andy-gavin.com/2011/02/06/making-crash-bandicoot-part-5/) they had crates you could bounce on, crates that blew up, switches, crates you couldn't see yet, and they could stack the things on top of each other.
+
+Six hours.
+
+I've spent more time choosing a name for a project.
+
+## Take the bottom one away
+
+Let's put a perfectly ordinary crate on top of another one.
+
+I break the bottom one.
+
+*Well, the other one falls.*
+
+Yes. Who told it?
+
+We could go through all the crates on each frame and check what's underneath. We could also remember which one is sitting on which, and tell the one on top when we break the bottom one.
+
+Let's try the second one. Now put three crates on top of each other and break the one in the middle.
+
+The one on top falls. The one at the bottom is still there. When the top one lands, we'd better remember who its new neighbour is. Otherwise, when I break the last one at the bottom, I've got a flying crate.
+
+And I'd quite like to know what happens if the one in the middle is a TNT crate.
+
+I have no idea how Gavin implemented that particular bit. But I love what they've done here. We've barely changed what it costs to draw a box and I've already got enough questions to keep me busy for the afternoon.
+
+Luckily, by the time they came up with the crates, Gavin had written a language for this kind of thing.
 
 ## Andy Gavin
 
-Andy Gavin founded Naughty Dog with his childhood friend Jason Rubin. They had been making games together since they were teenagers. But Gavin also went through the Artificial Intelligence Lab at MIT, and over there, Lisp was the native language.
+I'd like to introduce you to [the guy who wrote quite a bit of the C code for Crash](https://www.gamedeveloper.com/author/andy-gavin).
 
-So when he had to program hundreds of objects, each one with its states, its animations and its collisions, he didn't go for a pile of `switch` in C. He wrote a language for it.
+He also worked on computer vision at the Artificial Intelligence Lab at MIT, and wrote quite a bit of Lisp.
 
-It's called GOOL, for *Game Oriented Object Lisp*.
+I mention the C because when I first read that Crash was written in Lisp, I went looking for the bit of Lisp that drew the polygons.
 
-*Just a minute... why Lisp?*
+Wrong end of the game.
 
-Here's an addition in Lisp, `(+ 1 2)`. It's a list. The first thing in it is the name of the function, and the other two are its arguments.
+In 1996 Gavin wrote [a very good article about GOOL](https://all-things-andy-gavin.com/2011/03/12/making-crash-bandicoot-gool-part-9/), for *Game Oriented Object Lisp*. He published it again on his blog in 2011. If you only open one link in this article, make it this one.
 
-Now, if I give you this list, can you replace the `+` with a `*`?
+He makes a distinction that I find quite useful. How many vertices do you have to transform to draw a creature? Now how many times do you have to decide whether the guy who owns all these vertices would like to turn around?
 
-Of course you can. You've just changed the program. And if you write a bit of Lisp to do that for you before the expression is evaluated, you're well on your way to writing a macro.
+You can spend a lot of time optimising the first one and see the difference on screen.
 
-## GOOL
+For the second one, I'd like to be able to change my mind a lot.
 
-In [an article from 1996](https://all-things-andy-gavin.com/2011/03/12/making-crash-bandicoot-gool-part-9/), Gavin explains that the code of an object, which the industry "euphemistically calls AI", only runs a couple of times per frame. It decides what the enemy does, starts an animation, checks a collision, and that's it. It doesn't need to be the fastest code in the world. It needs to be easy to write and easy to change.
+## Let's turn around
 
-Here's what it could look like. It's not the real code, I made it up to give you the idea:
+There's an example in Gavin's article that's a lot more interesting than the usual Fibonacci in Lisp.
 
-```lisp
-(defobject crash
-  (state standing
-    (every-frame
-      (when (button-pressed? :cross)
-        (go-to jumping))))
+An object has to turn around, grow a bit, move towards another object and play an animation. When it bumps into something, it changes state.
 
-  (state jumping
-    (on-enter
-      (play-animation 'jump)
-      (push-up 12.0))
-    (every-frame
-      (when (touching-ground?)
-        (go-to standing)))
-    (on-collision enemy
-      (if (falling?)
-          (progn (squash enemy)
-                 (bounce 8.0))
-          (go-to hurt)))))
-```
-
-You can almost read it out loud. Now, the same thing in C:
+This is my version of the problem. Let's leave the animation alone for a minute and write a bit of C. I'll use degrees, whole percentages and a single axis to keep it small.
 
 ```c
-typedef enum { CRASH_STANDING, CRASH_JUMPING, CRASH_HURT } state_t;
-
 typedef struct {
-    state_t state;
-    float   vy;
-    /* ... dozens of other fields ... */
-} crash_t;
+    int angle, scale, x;
+} Thing;
 
-void crash_update(crash_t *c, input_t *in) {
-    switch (c->state) {
-    case CRASH_STANDING:
-        if (in->cross) { c->state = CRASH_JUMPING; c->vy = 12.0f; play_anim(JUMP); }
+int approach(int from, int to, int step) {
+    if (from < to) return to - from < step ? to : from + step;
+    return from - to < step ? to : from - step;
+}
+
+void tick(Thing *t, int target) {
+    t->angle = approach(t->angle, 180, 10);
+    t->scale = approach(t->scale, 150, 10);
+    t->x     = approach(t->x, target, 1);
+}
+```
+
+Start at 0 degrees, 100% and position 0. Put the other guy at 12 and ask him to stay there for a bit.
+
+| Frame | Angle | Scale | Position |
+|---:|---:|---:|---:|
+| 0 | 0° | 100% | 0 |
+| 5 | 50° | 150% | 5 |
+| 12 | 120° | 150% | 12 |
+| 18 | 180° | 150% | 12 |
+
+It works. I haven't had to write a compiler yet.
+
+Now let's say the animation has three frames. Play the first one twice, the second one once, then the third one until we hit something.
+
+```c
+void animate(void) {
+    show(0);
+    wait_frames(2);
+    show(1);
+    wait_frames(1);
+    show(2);
+    while (!colliding()) wait_frames(1);
+    change_state(COLLIDED);
+}
+```
+
+*What's in `wait_frames`?*
+
+Ah.
+
+If I sit here waiting, who's going to call `tick`?
+
+And if I return to the game loop, next time it calls `animate` I'll be back at `show(0)`.
+
+Well, let's put one more number in the object.
+
+```c
+void animate_one_frame(Actor *a) {
+    switch (a->pc) {
+    case 0: show(0); a->pc = 1; break;
+    case 1:          a->pc = 2; break;
+    case 2: show(1); a->pc = 3; break;
+    case 3: show(2); a->pc = 4; break;
+    case 4:
+        if (colliding()) change_state(COLLIDED);
         break;
-    case CRASH_JUMPING:
-        if (touching_ground(c)) c->state = CRASH_STANDING;
-        /* collisions are somewhere else, good luck */
-        break;
-    /* ... */
     }
 }
 ```
 
-It's not horrible. But if you want to add a state, you have to touch the enum, the `switch`, and the function that handles the collisions. And if `switch` is not enough for you, too bad, that's all you get. In Lisp, if there's a word missing, you write it.
+This is a sketch. I'm assuming `show` selects an image that stays there until I pick another one, and that we check for a collision starting on the tick after we select image 2.
 
-According to Gavin, you could "prototype a new creature or object in as little as 10 minutes". Not bad.
+Have a look at `case 1`. I've written a whole case to do absolutely nothing.
+
+And I've managed to introduce a second set of numbers. Image 1 is in case 2, image 2 is in case 3. If I want to hold the first image for another frame, I'm going to regret the way I've numbered these things.
+
+I'd probably put the durations in a table. That'll work nicely until someone wants to wait for the player to get close, play the last three frames backwards and then pick up where we left off.
+
+I quite liked my first function. All I wanted was to be able to leave it for a while.
+
+## Where was I?
+
+`pc` is short for program counter. Each of my little guys has one, even though they're all running the same code.
+
+If one of them is on the first image and another one is waiting for a collision, I need two numbers. I still only need one copy of the function.
+
+Now have a look at the two kinds of blocks in Gavin's example.
+
+- A `:trans` block gets run every frame. That's a nice place for the three little calculations in `tick`.
+- A `:code` block remembers where it was. It runs until it gives the frame back, and it can carry on next time.
+
+And you can have several blocks in a state. In his example there are three `:trans` blocks, one each for the rotation, the scale and the position, alongside the animation.
+
+Go back to frame 5 in our table. The object has finished growing. It's still turning, still moving and the animation is doing whatever it was doing.
+
+*So there's a thread for each of these things? On a PlayStation?*
+
+Gavin does call them threads. Try to forget about `pthread_create` for a minute. Look at how little I needed to remember to let my animation have a turn on each frame.
+
+It gets a bit more interesting if I write this:
+
+```lisp
+(dotimes (i 3)
+  (show i)
+  (wait-one-frame))
+```
+
+That's my own little bit of Lisp. Now I need to remember `i` too. And if `wait-one-frame` is in a function I called from the loop, I'd quite like to remember how to get back to the loop.
+
+GOOL gave an object its own little stack. A local could live there from one frame to the next. You could also send an event to an object, with arguments, and the object could change how it handled that event as it went along.
+
+There's my crate again. I can tell it that the thing underneath it has gone away. A crate that's already falling might have very little to say about that.
+
+I write Elixir, so naturally I read the word *event* and started seeing processes everywhere.
+
+Then I got to the bit where the sender can get an answer back from the event handler. I'd better put my mailbox away for now.
+
+## Was it compiled or interpreted?
+
+Yes.
+
+Read the introduction Gavin added in 2011 and he'll tell you most of GOOL was interpreted. Scroll down to the article he wrote in 1996 and he'll tell you he wrote a compiler.
+
+I had to go back up and read that twice.
+
+When I compile an Elixir module I get a `.beam` file. My Mac has absolutely no idea what to do with the instructions in it on its own. I still call it a compiler.
+
+There are two questions here. What does the compiler produce? And who executes it?
+
+Gavin ran his GOOL compiler inside Allegro Common Lisp, on a Silicon Graphics workstation running IRIX. He could use the lists, hash tables, macros and garbage collector of Common Lisp to build the thing. The PlayStation didn't have to run his copy of Allegro to make a crate fall.
+
+And by Crash 2, some of the work, basic expressions for instance, went straight to machine code.
+
+There was another bit I nearly skipped. GOOL code could be relocated and linked as the game ran.
+
+*Why bother?*
+
+Because I've got 2 MB and the chap who lives at the other end of the island is going to have to wait his turn.
+
+Say I load a bit of code at one address, throw it away and load it again somewhere else. Any absolute address in there that pointed into the old copy is now a very good way of finding out what I loaded in its place.
+
+Relocation lets the loader fix up references for the address it actually got. Linking lets it connect a reference to a name with the thing that provides it. You can arrange for the code for a creature to be around when the creature is around.
+
+I'd gone looking for a nice way to write a loop and here we are talking about a linker.
+
+## What's left for the compiler to do?
+
+In the 1996 article Gavin counts 56 primitives and 420 macros.
+
+420.
+
+Let's write one. Here's some perfectly ordinary Common Lisp I might write for a little crate simulator.
+
+```lisp
+(defmacro for-frames ((index count) &body body)
+  `(dotimes (,index ,count)
+     ,@body
+     (give-back-frame)))
+```
+
+What have I bought myself with that?
+
+```lisp
+(macroexpand-1
+  '(for-frames (i 3)
+     (show i)))
+```
+
+The first value, tidied up a bit, is:
+
+```lisp
+(DOTIMES (I 3)
+  (SHOW I)
+  (GIVE-BACK-FRAME))
+```
+
+It's quite nice. I can even change the macro to put a bit of profiling around each step of the animation.
+
+Now try to run it.
+
+I've still got to write `give-back-frame`.
+
+And there's a fairly large bit of work hiding in that little function. Somewhere I've got to save the state of the computation and arrange to come back. I can do it by hand, like we did with the `switch`. I can transform the whole loop. I can get some help from a runtime that already knows how to suspend something.
+
+Simply being able to write a macro hasn't made my stack come back.
+
+Which brings us to the other Lisp.
 
 ## GOAL
 
-Then came the PlayStation 2, and Gavin went all in. The new language is called GOAL, for *Game Oriented Assembly Lisp*.
+For Jak and Daxter on the PlayStation 2, Gavin started again. In the team's postmortem, GOAL stands for *Game Object Assembly Lisp*. This time the compiler generated native code and the team wrote roughly half a million lines of runtime code in GOAL.
 
-GOOL was mostly interpreted. GOAL is fully compiled, straight to the machine code of the PS2. And they didn't use it for a corner of the game. In their [postmortem](https://www.gamedeveloper.com/design/postmortem-naughty-dog-s-i-jak-and-daxter-the-precursor-legacy-i-), they say that "practically all of the run-time code" is written in GOAL. That's half a million lines.
+I could happily spend the rest of the article on [Stephen White's postmortem from 2002](https://www.gamedeveloper.com/design/postmortem-naughty-dog-s-i-jak-and-daxter-the-precursor-legacy-i-).
 
-And what did he use to write the compiler? Lisp, of course. Allegro Common Lisp, to be precise. So they had a Lisp that builds a Lisp that builds a PS2 game.
+He gives an example of a creature playing an animation. It's almost exactly the little loop above. The interesting line is the one where it gives up the processor. GOAL knows which locals have to survive that point. The next time the creature gets to run, the counter is still there.
+
+That's cooperative multitasking. I decide where to give somebody else a turn. Forget to do it in a loop that never finishes and, well, the others are going to have a long wait.
+
+On the BEAM I'm quite happy to write a recursive function without deciding when the process next to mine gets to run. The scheduler has opinions about that too.
+
+There's another thing I like in White's article. They could drop down to assembly in the middle of a function and still have the compiler help with the registers.
+
+*Help with what?*
+
+Let's say I've got two registers left and I'd like to do this:
+
+```text
+left  = x * x
+right = y * y
+sum   = left + right
+```
+
+Three names. Two registers. Are we going to have to put something in memory?
+
+Suppose `x` and `y` are already in the two registers and we're done with them after the multiplications. Here's one way of doing it, in my own very portable assembly language.
+
+```text
+mul r0, r0, r0
+mul r1, r1, r1
+add r0, r0, r1
+```
+
+After the first line, `r0` is `left`. After the last one it's `sum`. If I need `left` again just after the addition, I've got a bug.
+
+The compiler can work out which values have to be alive at the same time. Give each value a dot, draw a line between two dots if they need different registers, then try to colour the dots with as few colours as possible. Each colour is a register. That's the colouring White is talking about.
+
+I can see the appeal of writing the few instructions I care about and letting somebody else remember that I still need `left` four lines down.
+
+I also like the fact that the guy who wrote the postmortem put the same language in the list of things that went right and the list of things that went wrong.
+
+We'll get to that.
 
 ## The listener
 
 Remember the crate?
 
-By the time Naughty Dog was working on Jak and Daxter, you could sit at your PC with Emacs open and the game running on the development kit. Change a function, press a key, and the compiler would send that function over to the game.
+I wanted to change a number and try the jump again. I could put the number in a file, check if the file changed and read it again. I could even put a slider on the screen.
 
-*And where am I when it's done?*
+Now I want the height of the bounce to depend on how long I've held the button down.
 
-Right where you were.
+I'm going to need a rather clever slider.
 
-They called it the *listener*. Someone who worked there [compared it on Hacker News](https://news.ycombinator.com/item?id=13385687) to the devtools of your browser, but plugged into a game: you can inspect things, change variables, and even replace functions.
+With GOAL you could sit at a prompt, ask the running game for a value, change it, or compile some code and send it over while the game was running.
 
-Here's a made-up example. Let's play with the height of a jump:
+That last one is what got me.
 
-```lisp
-g  > (lt)                      ; connect to the running game
-[Listener] Connected.
-gc > (jump-height)             ; what's the value?
-12.0
-gc > (set! (jump-height) 15.0) ; change it, the game goes on
-15.0
-gc > (ml "character.gc")       ; compile and reload a whole file
-```
-
-I like the line with `12.0`. I can ask the game what number it's using, change it to 15, try a jump and put it back to 12 if I don't like it.
-
-I haven't even saved a file yet.
-
-## Macros, for real
-
-The same person gives another example that I really like, from their work on the particles. To be fast, their parameters had to be in a very precise order in memory. You could ask everyone to remember that order... or you could write a macro.
+Let's say this is the function the game calls when my feet hit the crate. I'll use Common Lisp here so we can actually try it in [part 2](@/posts/lisp-crash-bandicoot-2.md).
 
 ```lisp
-(defparticle spark
-  (:lifetime 0.8)
-  (:color    #xffaa00)
-  (:speed    4.2))
+(defun bounce (held)
+  (declare (ignore held))
+  12)
 ```
 
-You give the parameters in any order. The macro sorts them when the code is compiled, and fills in the missing ones. When the game runs, there's nothing left to check, it just reads the memory in a straight line.
+I'm standing next to the crate. I jump a few times. Now I send this one over.
 
-They also make a good point: a lot of this doesn't come from Lisp itself. It comes from having your own compiler. If you own it, you can add whatever you want. Lisp just makes it much easier to get there.
+```lisp
+(defun bounce (held)
+  (if held 15 12))
+```
 
-## But
+Same level. Same spot. Same controller. If I let go, I can still try the old jump. If I hold the button, I get the new one.
 
-In the same postmortem, "GOAL rules!" is in the list of what went right. And "GOAL sucks!" is in the list of what went wrong.
+I'd probably spend the next ten minutes alternating between the two like an idiot.
 
-First, one person wrote it, someone "who could easily be one of the top ten Lisp programmers in the world". He called his techniques "revolutionary". The others called them "code encryption", because he was the only one who could read them. So every bug and every new feature had to go through him.
+There's a name for the way I work in Emacs when I do that with Lisp. REPL-driven development. For years I thought of a REPL as the little prompt I open when I've forgotten which argument goes first in `Enum.reduce`.
 
-Then, they were on their own. No libraries, no debugger, no profiler. And good luck hiring someone who knows a language that only exists in your office.
+Here the thing on the other end of the prompt is the game I've spent the last two years writing.
 
-The magic had a price too. Each time you replaced a function, the old one stayed in the memory of the PC. After a while, the garbage collector had to clean all this up, and the compiler could freeze for 15 minutes. Time for a coffee.
+*What if I'm already in the air?*
 
-My favorite one is about the crashes. Starting the game could take 10 to 20 minutes. When it crashed, Andy Gavin would look at the message, type "some magic incantation", and the game came back instantly. Everybody else had to reboot and wait.
+That's a very good question.
 
-In the end, they stopped using GOAL, and it wasn't because of the language. Sony had bought the studio and wanted its teams to share their code. [Nobody else there could have used it.](https://web.archive.org/web/20070720142546/http://lists.midnightryder.com/pipermail/sweng-gamedev-midnightryder.com/2005-August/003789.html)
+If we've already called `bounce` and put 12 in the player's vertical velocity, replacing the function won't change the 12. It's sitting in the player now. We can either change that too, or wait until the next bounce.
 
-## It's still alive
+And if I've still got a function on the stack, where do I go when I come back from it? What if I've added a field to the player and the game has a few hundred objects laid out the old way?
 
-Since 2020, a project called [OpenGOAL](https://github.com/open-goal/jak-project) brings these games to the PC. They take the machine code of the PS2, turn it back into GOAL that you can read, and compile it again for our machines with their own compiler. There's no emulator involved. You just need your own copy of the game.
+I'd love to tell you how Naughty Dog handled every one of these cases. I couldn't find that in the postmortem.
 
-And they've rebuilt the listener. They didn't have to, the game would run without it. But they did, so you can clone the repository, start the game, and change it while you play. How cool is that?
+I did manage to give myself the last problem [with a square on a Game Boy](@/posts/potion/index.md). Add a variable in the wrong place and what used to be the horizontal position of my square is now somebody else's number.
 
-## Wrap up
+## Fifteen minutes
 
-I do Elixir all day long, and that's probably why this story speaks to me. On the BEAM too, you can open a shell on a running system, look around, and replace a module without stopping anything. Different world, same idea.
+In the good half of the postmortem, White calls the section *GOAL rules!*
 
-I had a go at it too, [on a Game Boy](@/posts/potion/index.md). My game is a bit less ambitious. It's a square.
+In the other half, *GOAL sucks!*
 
-In [part 2](@/posts/lisp-crash-bandicoot-2.md), we'll do it ourselves, with Common Lisp and Clojure. And we'll check if Lisp is as slow as people say.
+One programmer had written the compiler. If you found a bug in it, you knew exactly who to ask.
+
+So did everybody else.
+
+It took over a year to develop, and the rest of the team was trying to write a game with it in the meantime. They'd also given up a lot of the tools and libraries they could have used with C++.
+
+Then there was the memory.
+
+As they compiled and replaced code, old code and other bits of the compiler became garbage. Eventually a collection would kick in and sometimes the compiler would stop responding for as long as 15 minutes.
+
+*The PlayStation would freeze for 15 minutes?*
+
+The PC.
+
+I've spent the first half of this article worrying about memory on the console. Of course the machine I forgot about is the one running the compiler.
+
+But the bit that bothered me most was a few paragraphs further down, in the section on the artists.
+
+If you were a programmer, you could sit at your desk and change the behaviour of a creature while it was running. If you were an artist trying to find a problem with the collision geometry, one of your main tools showed you a little patch of it around Jak, in colour.
+
+Want to look a bit further down the level?
+
+Move Jak.
+
+I had to go back to the beginning of my article when I read that.
+
+## Can I still try it?
+
+Yes! Have a look at [OpenGOAL](https://www.opengoal.dev/docs/intro/).
+
+The people behind it have been taking the PS2 games apart, turning the machine code back into readable GOAL and building a compiler to run that code on a PC. You'll need your own copy of the game.
+
+And they've built a listener too.
+
+Here's a little detail from [their REPL documentation](https://www.opengoal.dev/docs/developing/repl/) that I really like. With the target running, you connect to it from the compiler with:
+
+```lisp
+(lt)
+```
+
+Then you can use `(ml "filename")` to make and load a file. Have a look at what the command does. There's a step called `:color`.
+
+There's the register allocator again.
+
+These are commands from the modern OpenGOAL project. I wouldn't go looking for that exact prompt on a development kit from 2001.
+
+## One last thing
+
+I went back to [the Saturday with the crates](https://all-things-andy-gavin.com/2011/02/06/making-crash-bandicoot-part-5/).
+
+Gavin kept working on what happened *after* you broke one. He wanted the feeling of a pinball machine adding up the points. You could smash a whole bunch of crates and still hear the rewards coming in five or ten seconds later.
+
+I'd probably have written something like this:
+
+```lisp
+(incf score points)
+```
+
+There you go. All your points. In one go.
+
+I think I would have made a very boring game.
+
+In [part 2](@/posts/lisp-crash-bandicoot-2.md) we'll keep the score, change the function that adds the points and see what happens to a call we've already started.
 
 Until next time!

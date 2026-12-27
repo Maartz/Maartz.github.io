@@ -4,9 +4,13 @@ date = 2026-06-08
 description = "Changing a program while it runs, in your terminal"
 +++
 
-In [part 1](@/posts/lisp-crash-bandicoot-1.md), we've seen how Naughty Dog could change a function in a game while someone was playing it.
+In [part 1](@/posts/lisp-crash-bandicoot-1.md), I wanted to change the height of a jump and stay next to my crate.
 
-Now it's our turn. No PlayStation needed, we'll do it with Common Lisp first, and then with Clojure. And at the end we'll check if Lisp is slow, because that's what everybody says.
+I've got Emacs. I've got Lisp.
+
+I'm missing a PlayStation development kit.
+
+Well, let's see how far we can go with a loop that says hello.
 
 I ran everything on my Mac, an M3 Ultra, with SBCL 2.6.9 and Clojure 1.11.1.
 
@@ -70,7 +74,15 @@ And here's what we get:
   [tick 6] the loop says: GOODBYE (redefined while running)
 ```
 
-Et voila. The loop never stopped. Replace `message` with the function that makes Crash jump, and you've got what they had at Naughty Dog. Well, a very small part of it.
+It says goodbye. Great.
+
+Have a look at the number on the left though.
+
+It's 5.
+
+If I'd stopped the loop, changed the function and started the loop again, it would say goodbye too. But it would be tick 1.
+
+That's my crate.
 
 ## When it crashes
 
@@ -202,11 +214,19 @@ And now, `time`:
   0 bytes consed
 ```
 
-About 15 times faster. But look at the second line. The first version allocates 3.2 GB of memory, and the other one, nothing at all.
+About 15 times faster. I was quite happy with that until I saw the other number.
 
-*Where do these 3.2 GB come from?*
+3,199,991,792 bytes.
 
-When Lisp doesn't know the type of a number, it puts it in a small box in memory, with a label on it. Here it makes 4 of them at each step: one for each number we read, one for the product and one for the sum. 16 bytes each, 50 million steps... you do the math. When it knows it's a double, the number stays in the processor.
+*Well, you've got two big arrays.*
+
+Yes, and I've still got both of them in the second version. It says 0.
+
+Let's divide the first number by 50 million. That's almost exactly 64 bytes per iteration.
+
+What do we do 50 million times? We read two doubles, multiply them and add the result to the sum. That's four numbers. At 16 bytes for a boxed double on this machine, four boxes would account for our 64 bytes.
+
+That's a lot of work to throw away on the next iteration. With the types, SBCL can keep the intermediate results in registers.
 
 We can check it with `disassemble`, which shows the machine code of any function. Here's the interesting part for the norm of a vector, `(sqrt (+ (* x x) (* y y)))`, with the types:
 
@@ -267,4 +287,4 @@ I have some of that with `iex` every day, and I miss it when I work with somethi
 
 So go install SBCL, start the loop, and change `message` while it's running. It's five minutes, and it's quite a feeling.
 
-Thanks for reading and happy coding.
+Until next time!

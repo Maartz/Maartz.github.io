@@ -4,21 +4,29 @@ date = 2026-06-08
 description = "How a game studio wrote its own Lisp, twice"
 +++
 
-Did you know that Crash Bandicoot was written in Lisp?
+How high should Crash bounce when he jumps on a crate?
 
-Not all of it, but everything that moves: Crash, his enemies, the crates. In 1994, everyone in the industry did C or assembly, and a small studio called Naughty Dog came up with its own Lisp. Then they did it again for Jak and Daxter, only much bigger.
+I have absolutely no idea.
 
-I love this story, because it's not really about games. It's about how long you wait between an idea and the moment you see it run. And you can get the same thing in your terminal today, but that's for [part 2](@/posts/lisp-crash-bandicoot-2.md).
+Give me a controller though, and I can tell you if it feels right.
 
-## The gist
+*Well, change the number and try again.*
 
-The first PlayStation has a processor running at a little over 33 MHz and 2 MB of memory. To get something smooth out of it, you write the logic in C and the critical loops in assembly.
+Fair enough. Where's the crate?
 
-And here's how you work. You edit the code, you build everything, you send it to the development station, you start the game from the title screen and you play until you reach the thing you wanted to test. It's not quite right? Start again.
+## Somewhere in the middle of the level
 
-The thing is, a platform game is all about feelings. How high should Crash bounce on a crate? How fast should the camera follow him? You can't find that on paper, you have to try with a controller in your hands. And each try costs you a few minutes.
+Let's say I've got the game running on my PlayStation development kit, and I'm standing right next to the crate.
 
-So the one who can try ten times more often makes the better game.
+I change the number, build the game, send it to the kit and there I am.
+
+On the title screen.
+
+So I play the level again, get to the crate, jump on it and... a bit too high.
+
+I'd quite like to stay next to my crate.
+
+That's how I ended up reading about a Lisp that Naughty Dog wrote for Crash Bandicoot. And then another one they wrote for Jak and Daxter.
 
 ## Andy Gavin
 
@@ -30,7 +38,11 @@ It's called GOOL, for *Game Oriented Object Lisp*.
 
 *Just a minute... why Lisp?*
 
-In Lisp, everything is a list between parentheses. `(+ 1 2)` means "apply `+` to 1 and 2". It looks weird at first, but it means that code has the same shape as data. So a program can take some code, change it, and give it back. That's what a macro is, and that's how you add your own words to the language.
+Here's an addition in Lisp, `(+ 1 2)`. It's a list. The first thing in it is the name of the function, and the other two are its arguments.
+
+Now, if I give you this list, can you replace the `+` with a `*`?
+
+Of course you can. You've just changed the program. And if you write a bit of Lisp to do that for you before the expression is evaluated, you're well on your way to writing a macro.
 
 ## GOOL
 
@@ -98,15 +110,17 @@ And what did he use to write the compiler? Lisp, of course. Allegro Common Lisp,
 
 ## The listener
 
-So far, we have a nice language and a good compiler. That's great, but it's not why I'm writing this.
+Remember the crate?
 
-The game runs on the development station. The compiler runs on your PC, inside Emacs. And the two are connected. You change a function, you press a key, and this function, only this one, is compiled and sent into the memory of the running game. The game doesn't stop. It doesn't even blink.
+By the time Naughty Dog was working on Jak and Daxter, you could sit at your PC with Emacs open and the game running on the development kit. Change a function, press a key, and the compiler would send that function over to the game.
 
-You want Crash to jump higher? You change the number, and he jumps higher. Now, while he's still running on the screen.
+*And where am I when it's done?*
+
+Right where you were.
 
 They called it the *listener*. Someone who worked there [compared it on Hacker News](https://news.ycombinator.com/item?id=13385687) to the devtools of your browser, but plugged into a game: you can inspect things, change variables, and even replace functions.
 
-It looks something like this:
+Here's a made-up example. Let's play with the height of a jump:
 
 ```lisp
 g  > (lt)                      ; connect to the running game
@@ -118,7 +132,9 @@ gc > (set! (jump-height) 15.0) ; change it, the game goes on
 gc > (ml "character.gc")       ; compile and reload a whole file
 ```
 
-There's a name for this way of working: REPL-driven development. You don't write code for a program that will run later. You're inside the program, and it's already running.
+I like the line with `12.0`. I can ask the game what number it's using, change it to 15, try a jump and put it back to 12 if I don't like it.
+
+I haven't even saved a file yet.
 
 ## Macros, for real
 
@@ -159,7 +175,7 @@ And they've rebuilt the listener. They didn't have to, the game would run withou
 
 I do Elixir all day long, and that's probably why this story speaks to me. On the BEAM too, you can open a shell on a running system, look around, and replace a module without stopping anything. Different world, same idea.
 
-I like it so much that I made my own, for the Game Boy. It's called [Potion](https://github.com/Maartz/atomboy/blob/master/docs/potion.md). You write your game in Elixir, and you get a real 32 KB cartridge. And yes, you can change the code while you play: save the file, and the ball stays where it was, the score too, and your change is there on the next frame.
+I had a go at it too, [on a Game Boy](@/posts/potion/index.md). My game is a bit less ambitious. It's a square.
 
 In [part 2](@/posts/lisp-crash-bandicoot-2.md), we'll do it ourselves, with Common Lisp and Clojure. And we'll check if Lisp is as slow as people say.
 

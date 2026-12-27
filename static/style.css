@@ -35,10 +35,10 @@ h1, h2, h3, h4 { font-family: var(--sans); font-weight: 600; line-height: 1.2; t
 .site > a::before, article .interjection::before {
   content: "";
   flex: none;
-  width: 2rem;
-  aspect-ratio: 100 / 84;
-  background: var(--ink);
-  mask: url("garfield.svg") center / contain no-repeat;
+  width: 2.25rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: white url("garfield.jpg") center / cover no-repeat;
 }
 @media (max-width: 22rem) {
   header.site nav a { margin-left: 0.55rem; }
@@ -85,8 +85,7 @@ article .interjection {
 }
 article .interjection::before {
   width: clamp(2.35rem, 7vw, 3rem);
-  aspect-ratio: 100 / 108;
-  mask-image: url("odie.svg");
+  background-image: url("odie.png");
 }
 .interjection em { min-width: 0; position: relative; padding-left: 0.95em; }
 .interjection em::before {
